@@ -181,7 +181,8 @@ if (!requireHttps)
 using (var scope = app.Services.CreateScope())
     await scope.ServiceProvider.GetRequiredService<DatabaseInitializer>().InitializeAsync();
 
-// Reverse proxy (e.g. nginx terminating TLS): honour X-Forwarded-* only from explicitly listed proxy addresses.
+// Honour forwarded headers from explicit proxy addresses. Managed proxies with dynamic addresses can
+// opt in to forwarded HTTPS scheme handling only; do not use that mode unless the proxy overwrites X-Forwarded-Proto.
 var trustedProxies = builder.Configuration.GetSection("Security:TrustedProxies").Get<string[]>() ?? [];
 if (trustedProxies.Length > 0)
 {
@@ -189,6 +190,13 @@ if (trustedProxies.Length > 0)
     fwd.KnownIPNetworks.Clear();
     fwd.KnownProxies.Clear();
     foreach (var ip in trustedProxies) fwd.KnownProxies.Add(System.Net.IPAddress.Parse(ip));
+    app.UseForwardedHeaders(fwd);
+}
+else if (builder.Configuration.GetValue<bool>("Security:TrustForwardedHeaders"))
+{
+    var fwd = new ForwardedHeadersOptions { ForwardedHeaders = ForwardedHeaders.XForwardedProto, ForwardLimit = 1 };
+    fwd.KnownIPNetworks.Clear();
+    fwd.KnownProxies.Clear();
     app.UseForwardedHeaders(fwd);
 }
 

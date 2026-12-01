@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: atad-net
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    disk:
+      name: atad-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ASPNETCORE_URLS
+        value: http://0.0.0.0:10000
+      - key: ATAD_AllowedHosts
+        value: atad-net.onrender.com
+      - key: ATAD_Storage__Provider
+        value: Sqlite
+      - key: ATAD_Storage__DataDirectory
+        value: /var/data
+      - key: ATAD_Security__RequireHttps
+        value: "true"
+      - key: ATAD_Security__TrustForwardedHeaders
+        value: "true"
+      - key: ATAD_Seed__DemoData
+        value: "false"
+      - key: ATAD_Seed__AdminPassword
+        sync: false

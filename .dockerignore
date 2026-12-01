@@ -1,0 +1,13 @@
+.git
+.vs
+**/bin
+**/obj
+**/data
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/appsettings.Production.json
+**/*.pfx
+**/*.user
+out
+publish
