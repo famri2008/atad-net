@@ -2,14 +2,12 @@ services:
   - type: web
     name: atad-net
     runtime: docker
-    plan: starter
+    plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
-    disk:
-      name: atad-data
-      mountPath: /var/data
-      sizeGB: 1
+    # Note: Render Free plan uses ephemeral storage (/var/data resets on sleep/redeploy).
+    # For persistent SQLite storage, switch to `plan: starter` and add a `disk` mounted at /var/data.
     envVars:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
