@@ -1,0 +1,45 @@
+@page
+@model Atad.Web.Pages.ShelfLife.ExtensionModel
+@{ var e = Model.Ext!; ViewData["Title"] = L["Extension request"]; }
+<h1 class="section-title">@L["Extension request"] <span class="ltr">#@e.Id</span> <span class="badge text-bg-light border">@L["APS." + e.Status]</span></h1>
+<partial name="_Errors" />
+<dl class="row small">
+  <dt class="col-sm-2">NSN</dt><dd class="col-sm-4"><bdi dir="ltr">@e.Item?.Nsn</bdi> — @(e.Item is null ? "" : Ui.Name(e.Item.NameAr, e.Item.NameEn))</dd>
+  <dt class="col-sm-2">@L["Lot"]</dt><dd class="col-sm-4 ltr">@e.LotNo · @e.Warehouse?.Code</dd>
+  <dt class="col-sm-2">@L["Old expiry"]</dt><dd class="col-sm-4"><bdi dir="ltr">@Ui.D(e.OldExpiry)</bdi></dd>
+  <dt class="col-sm-2">@L["New expiry"]</dt><dd class="col-sm-4"><bdi dir="ltr">@Ui.D(e.NewExpiry)</bdi></dd>
+  <dt class="col-sm-2">@L["Reason"]</dt><dd class="col-sm-10">@e.Reason</dd>
+  <dt class="col-sm-2">@L["Requested by"]</dt><dd class="col-sm-4"><bdi dir="ltr">@e.RequestedBy · @Ui.D(e.RequestedAt)</bdi></dd>
+  @if (e.InspectedBy is not null) { <dt class="col-sm-2">@L["Inspection"]</dt><dd class="col-sm-4"><span class="@(e.InspectionResult == CalibrationResult.Pass ? "band band-green" : "band band-red")">@L["CR." + e.InspectionResult]</span> <bdi dir="ltr">@e.InspectedBy · @Ui.D(e.InspectedAt)</bdi> — @e.InspectionNote</dd> }
+  @if (e.DecidedBy is not null) { <dt class="col-sm-2">@L["Decision"]</dt><dd class="col-sm-10"><bdi dir="ltr">@e.DecidedBy · @Ui.D(e.DecidedAt)</bdi> — @e.DecisionNote</dd> }
+</dl>
+<h2 class="h6">@L["Certificates"]</h2>
+<ul class="small">@foreach (var a in Model.Files) { <li><a href="/files/@a.Id"><bdi>@a.OriginalName</bdi></a> <span class="text-muted ltr">(@a.UploadedBy · @Ui.D(a.UploadedAt))</span></li> }</ul>
+<div class="row g-3">
+  @if (e.Status is ApprovalStatus.Pending or ApprovalStatus.Inspected && (Me.Has(Permissions.AssetManage) || Me.Has(Permissions.Approve)))
+  {
+    <div class="col-md-4"><form method="post" asp-page-handler="Cert" asp-route-id="@e.Id" enctype="multipart/form-data" class="card"><div class="card-body">
+      <h3 class="h6">@L["Upload validity certificate"]</h3>
+      <input type="file" name="file" class="form-control form-control-sm mb-2" accept=".pdf,.png,.jpg,.jpeg" required />
+      <button class="btn btn-sm btn-outline-secondary">@L["Upload"]</button>
+    </div></form></div>
+  }
+  @if (e.Status == ApprovalStatus.Pending && Me.Has(Permissions.Receive))
+  {
+    <div class="col-md-4"><form method="post" asp-page-handler="Inspect" asp-route-id="@e.Id" class="card"><div class="card-body">
+      <h3 class="h6">@L["Record inspection"]</h3>
+      <input name="note" class="form-control form-control-sm mb-2" placeholder="@L["Inspection note"]" required maxlength="500" />
+      <button name="pass" value="true" class="btn btn-sm btn-success">@L["Pass"]</button>
+      <button name="pass" value="false" class="btn btn-sm btn-outline-danger">@L["Fail"]</button>
+    </div></form></div>
+  }
+  @if (e.Status == ApprovalStatus.Inspected && Me.Has(Permissions.Approve) && e.RequestedBy != Me.UserName)
+  {
+    <div class="col-md-4"><form method="post" asp-page-handler="Decide" asp-route-id="@e.Id" class="card"><div class="card-body">
+      <h3 class="h6">@L["Decision"]</h3>
+      <input name="note" class="form-control form-control-sm mb-2" placeholder="@L["Decision note"]" required maxlength="500" />
+      <button name="approve" value="true" class="btn btn-sm btn-success">@L["Approve"]</button>
+      <button name="approve" value="false" class="btn btn-sm btn-outline-danger">@L["Reject"]</button>
+    </div></form></div>
+  }
+</div>

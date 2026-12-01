@@ -1,0 +1,4 @@
+@page
+@{ ViewData["Title"] = L["Access denied"]; HttpContext.Response.StatusCode = 403; }
+<div class="alert alert-warning mt-4">@L["You do not have permission to perform this action."]</div>
+<a href="/" class="btn btn-outline-secondary btn-sm">@L["Home"]</a>

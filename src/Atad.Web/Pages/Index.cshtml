@@ -1,0 +1,35 @@
+@page
+@model Atad.Web.Pages.IndexModel
+@{ ViewData["Title"] = L["Dashboard"]; var v = Model.View!; }
+<section class="dashboard-hero" aria-labelledby="dashboard-title">
+  <div class="dashboard-hero-copy">
+    <span class="dashboard-hero-label">@L["ATAD"]</span>
+    <h1 id="dashboard-title">@L["Dashboard"]</h1>
+  </div>
+</section>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="kpi"><div class="small">@L["Warehouses in scope"]</div><div class="v">@v.Warehouses</div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi"><div class="small">@L["Stock lines"]</div><div class="v">@v.StockLines</div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi"><div class="small">@L["Draft documents"]</div><div class="v">@v.DraftDocuments</div></div></div>
+  <div class="col-6 col-md-3"><div class="kpi"><div class="small">@L["Requisitions awaiting approval"]</div><div class="v">@v.PendingRequisitions</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-md-6"><section class="card dashboard-status-card h-100"><div class="card-body">
+    <h2>@L["Shelf life"]</h2>
+    <div class="dashboard-status-list">
+      <a class="@Ui.BandClass(StatusBand.Red)" href="/ShelfLife?band=Red">@L["Expired"]: @v.ShelfLife.Red</a>
+      <a class="@Ui.BandClass(StatusBand.Orange)" href="/ShelfLife?band=Orange">@L["Near expiry"]: @v.ShelfLife.Orange</a>
+      <a class="@Ui.BandClass(StatusBand.Green)" href="/ShelfLife?band=Green">@L["Valid"]: @v.ShelfLife.Green</a>
+      <a class="@Ui.BandClass(StatusBand.Gray)" href="/ShelfLife?band=Gray">@L["No date"]: @v.ShelfLife.Gray</a>
+    </div>
+  </div></section></div>
+  <div class="col-md-6"><section class="card dashboard-status-card h-100"><div class="card-body">
+    <h2>@L["Equipment calibration"]</h2>
+    <div class="dashboard-status-list">
+      <a class="@Ui.BandClass(StatusBand.Red)" href="/Calibration?band=Red">@L["Overdue / failed"]: @v.Calibration.Red</a>
+      <a class="@Ui.BandClass(StatusBand.Orange)" href="/Calibration?band=Orange">@L["Due soon"]: @v.Calibration.Orange</a>
+      <a class="@Ui.BandClass(StatusBand.Green)" href="/Calibration?band=Green">@L["Valid"]: @v.Calibration.Green</a>
+      <a class="@Ui.BandClass(StatusBand.Gray)" href="/Calibration?band=Gray">@L["No record"]: @v.Calibration.Gray</a>
+    </div>
+  </div></section></div>
+</div>

@@ -1,0 +1,214 @@
+{
+ "shelfLifeCodes": [
+  {
+   "code": "0",
+   "type": "0",
+   "months": null,
+   "receipt85": ""
+  },
+  {
+   "code": "A",
+   "type": "I",
+   "months": 1,
+   "receipt85": "25d"
+  },
+  {
+   "code": "B",
+   "type": "I",
+   "months": 2,
+   "receipt85": "50d"
+  },
+  {
+   "code": "C",
+   "type": "I",
+   "months": 3,
+   "receipt85": "75d"
+  },
+  {
+   "code": "D",
+   "type": "I",
+   "months": 4,
+   "receipt85": "3"
+  },
+  {
+   "code": "E",
+   "type": "I",
+   "months": 5,
+   "receipt85": "4"
+  },
+  {
+   "code": "F",
+   "type": "I",
+   "months": 6,
+   "receipt85": "5"
+  },
+  {
+   "code": "G",
+   "type": "I",
+   "months": 9,
+   "receipt85": "8"
+  },
+  {
+   "code": "H",
+   "type": "I",
+   "months": 12,
+   "receipt85": "10"
+  },
+  {
+   "code": "J",
+   "type": "I",
+   "months": 15,
+   "receipt85": "13"
+  },
+  {
+   "code": "K",
+   "type": "I",
+   "months": 18,
+   "receipt85": "15"
+  },
+  {
+   "code": "L",
+   "type": "I",
+   "months": 21,
+   "receipt85": "18"
+  },
+  {
+   "code": "M",
+   "type": "I",
+   "months": 24,
+   "receipt85": "21"
+  },
+  {
+   "code": "N",
+   "type": "I",
+   "months": 27,
+   "receipt85": "23"
+  },
+  {
+   "code": "P",
+   "type": "I",
+   "months": 30,
+   "receipt85": "26"
+  },
+  {
+   "code": "Q",
+   "type": "I",
+   "months": 36,
+   "receipt85": "31"
+  },
+  {
+   "code": "R",
+   "type": "I",
+   "months": 48,
+   "receipt85": "41"
+  },
+  {
+   "code": "S",
+   "type": "I",
+   "months": 60,
+   "receipt85": "51"
+  },
+  {
+   "code": "I",
+   "type": "I",
+   "months": 72,
+   "receipt85": "61"
+  },
+  {
+   "code": "T",
+   "type": "I",
+   "months": 84,
+   "receipt85": "71"
+  },
+  {
+   "code": "U",
+   "type": "I",
+   "months": 96,
+   "receipt85": "82"
+  },
+  {
+   "code": "W",
+   "type": "I",
+   "months": 120,
+   "receipt85": "102"
+  },
+  {
+   "code": "Y",
+   "type": "I",
+   "months": 180,
+   "receipt85": "153"
+  },
+  {
+   "code": "Z",
+   "type": "I",
+   "months": 240,
+   "receipt85": "204"
+  },
+  {
+   "code": "V",
+   "type": "I",
+   "months": null,
+   "receipt85": "85%"
+  },
+  {
+   "code": "1",
+   "type": "II",
+   "months": 3,
+   "receipt85": "75d"
+  },
+  {
+   "code": "2",
+   "type": "II",
+   "months": 6,
+   "receipt85": "5"
+  },
+  {
+   "code": "3",
+   "type": "II",
+   "months": 9,
+   "receipt85": "8"
+  },
+  {
+   "code": "4",
+   "type": "II",
+   "months": 12,
+   "receipt85": "10"
+  },
+  {
+   "code": "5",
+   "type": "II",
+   "months": 18,
+   "receipt85": "15"
+  },
+  {
+   "code": "6",
+   "type": "II",
+   "months": 24,
+   "receipt85": "21"
+  },
+  {
+   "code": "7",
+   "type": "II",
+   "months": 36,
+   "receipt85": "31"
+  },
+  {
+   "code": "8",
+   "type": "II",
+   "months": 48,
+   "receipt85": "41"
+  },
+  {
+   "code": "9",
+   "type": "II",
+   "months": 60,
+   "receipt85": "51"
+  },
+  {
+   "code": "X",
+   "type": "II",
+   "months": null,
+   "receipt85": "85%"
+  }
+ ]
+}

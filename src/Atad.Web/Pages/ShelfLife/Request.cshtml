@@ -1,0 +1,19 @@
+@page
+@model Atad.Web.Pages.ShelfLife.RequestModel
+@{ ViewData["Title"] = L["Request extension"]; var r = Model.Row!; }
+<h1 class="section-title">@L["Request shelf-life extension"]</h1>
+<div class="card mb-3"><div class="card-body small">
+  <bdi dir="ltr">@r.Balance.Item?.Nsn</bdi> — @(r.Balance.Item is null ? "" : Ui.Name(r.Balance.Item.NameAr, r.Balance.Item.NameEn))<br />
+  @L["Lot"]: <bdi dir="ltr">@r.Balance.LotNo</bdi> · @L["Warehouse"]: <bdi dir="ltr">@r.Balance.Warehouse?.Code</bdi> · @L["Effective expiry"]: <bdi dir="ltr">@Ui.D(r.EffectiveExpiry)</bdi>
+  <span class="@Ui.BandClass(r.Band)">@L["SLS." + r.Status]</span>
+</div></div>
+<form method="post" class="card"><div class="card-body">
+  <partial name="_Errors" />
+  <input type="hidden" asp-for="BalanceId" />
+  <div class="row g-2">
+    <div class="col-md-3"><label class="form-label" asp-for="NewExpiry">@L["Proposed new expiry"]</label><input asp-for="NewExpiry" type="date" class="form-control form-control-sm" /></div>
+    <div class="col-md-9"><label class="form-label" asp-for="Reason">@L["Reason"]</label><input asp-for="Reason" class="form-control form-control-sm" maxlength="500" /></div>
+  </div>
+  <p class="small text-muted mt-2">@L["Workflow: request → laboratory inspection → certificate → approval by a different authorised user. Ammunition and opened packages are excluded."]</p>
+  <button class="btn btn-sm btn-success">@L["Submit request"]</button>
+</div></form>

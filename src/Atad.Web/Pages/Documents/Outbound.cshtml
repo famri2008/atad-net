@@ -1,0 +1,67 @@
+@page
+@model Atad.Web.Pages.Documents.OutboundModel
+@{ var isTransfer = Model.Type == DocumentType.Transfer; ViewData["Title"] = isTransfer ? L["New transfer"] : L["New issue"]; }
+<h1 class="section-title">@ViewData["Title"]</h1>
+<form method="get" class="row g-2 mb-3 align-items-end">
+  <input type="hidden" name="type" value="@Model.Type" />
+  <div class="col-md-5"><label class="form-label">@L["1. Choose the issuing warehouse"]</label>
+    <select name="wh" class="form-select form-select-sm">
+      @foreach (var w in Model.Warehouses) { <option value="@w.Id" selected="@(Model.Input.WarehouseId == w.Id)">@w.Code — @Ui.Name(w.NameAr, w.NameEn)</option> }
+    </select></div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">@L["Select"]</button></div>
+</form>
+@if (Model.Input.WarehouseId > 0)
+{
+<form method="post" class="card"><div class="card-body">
+  <partial name="_Errors" />
+  <input type="hidden" asp-for="Input.WarehouseId" />
+  <input type="hidden" name="type" value="@Model.Type" />
+  <div class="row g-2 mb-2">
+    @if (isTransfer)
+    {
+      <div class="col-md-4"><label class="form-label" asp-for="Input.ToWarehouseId">@L["Destination warehouse"]</label>
+        <select asp-for="Input.ToWarehouseId" class="form-select form-select-sm"><option value="">—</option>
+          @foreach (var w in Model.AllWarehouses.Where(w => w.Id != Model.Input.WarehouseId)) { <option value="@w.Id">@w.Code — @Ui.Name(w.NameAr, w.NameEn)</option> }</select></div>
+    }
+    else
+    {
+      <div class="col-md-3"><label class="form-label" asp-for="Input.IssuedToUnitCode">@L["Receiving unit code"]</label>
+        <select asp-for="Input.IssuedToUnitCode" class="form-select form-select-sm"><option value="">—</option>
+          @foreach (var u in Model.Units) { <option value="@u.Code">@u.Code</option> }</select></div>
+    }
+    <div class="col-md-4"><label class="form-label" asp-for="Input.Notes">@L["Notes"]</label><input asp-for="Input.Notes" class="form-control form-control-sm" /></div>
+    <div class="col-md-4"><label class="form-label" asp-for="Input.FefoReason">@L["Reason for FEFO override (if a newer lot is chosen)"]</label><input asp-for="Input.FefoReason" class="form-control form-control-sm" /></div>
+  </div>
+  <table class="table table-sm align-middle">
+    <thead><tr><th>@L["Item"]</th><th>@L["Qty"]</th><th>@L["Lot (optional — automatic FEFO when empty)"]</th></tr></thead>
+    <tbody>
+    @for (var i = 0; i < Model.Rows.Count; i++)
+    {
+      <tr>
+        <td><select asp-for="Rows[i].ItemId" class="form-select form-select-sm"><option value="0">—</option>
+          @foreach (var g in Model.Lots) { <option value="@g.Key.Id">@g.Key.Nsn · @Ui.Name(g.Key.NameAr, g.Key.NameEn)</option> }</select></td>
+        <td><input asp-for="Rows[i].Quantity" class="form-control form-control-sm" dir="ltr" /></td>
+        <td><select asp-for="Rows[i].BalanceId" class="form-select form-select-sm"><option value="">@L["Automatic (FEFO)"]</option>
+          @foreach (var g in Model.Lots) { <optgroup label="@g.Key.Nsn">
+            @foreach (var o in g.Value) { <option value="@o.Balance.Id">#@o.FefoRank · @(string.IsNullOrEmpty(o.Balance.LotNo) ? o.Balance.SerialNo : o.Balance.LotNo) · @Ui.D(o.EffectiveExpiry) · @Ui.N(o.Balance.Quantity) · @o.Balance.Condition@(o.Issuable ? "" : " · " + Model.ErrText(o.BlockCode!))</option> }
+          </optgroup> }</select></td>
+      </tr>
+    }
+    </tbody>
+  </table>
+  <h2 class="h6">@L["Lots in FEFO order"]</h2>
+  <div class="table-responsive">
+  <table class="table table-sm small">
+    <thead><tr><th>#</th><th>NSN</th><th>@L["Lot"]</th><th>@L["Location"]</th><th>@L["Cond."]</th><th>@L["Qty"]</th><th>@L["Expiry"]</th><th>@L["Status"]</th></tr></thead>
+    <tbody>
+    @foreach (var g in Model.Lots) { foreach (var o in g.Value) {
+      <tr><td class="ltr">@o.FefoRank</td><td class="nowrap"><bdi dir="ltr">@g.Key.Nsn</bdi></td><td class="ltr">@o.Balance.LotNo @o.Balance.SerialNo</td><td class="ltr">@o.Balance.Location?.Code</td><td class="ltr">@o.Balance.Condition</td>
+          <td class="ltr">@Ui.N(o.Balance.Quantity)</td><td><bdi dir="ltr">@Ui.D(o.EffectiveExpiry)</bdi></td>
+          <td>@if (o.Issuable) { <span class="band band-green">@L["Issuable"]</span> } else { <span class="band band-red">@Model.ErrText(o.BlockCode!)</span> }</td></tr>
+    } }
+    </tbody>
+  </table>
+  </div>
+  <button class="btn btn-sm btn-success">@L["Save draft"]</button>
+</div></form>
+}

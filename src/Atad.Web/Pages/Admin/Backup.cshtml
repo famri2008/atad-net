@@ -1,0 +1,30 @@
+@page
+@model Atad.Web.Pages.Admin.BackupModel
+@{ ViewData["Title"] = L["Backup"]; }
+<h1 class="section-title">@L["Backup and restore"]</h1>
+<partial name="_Errors" />
+<div class="row g-3">
+  <div class="col-lg-7">
+    <form method="post" asp-page-handler="Create" class="mb-2"><button class="btn btn-sm btn-success">@L["Create backup now"]</button></form>
+    <table class="table table-sm">
+      <thead><tr><th>@L["File"]</th><th>@L["Size"]</th><th>@L["Created"]</th><th></th></tr></thead>
+      <tbody>@foreach (var b in Model.Backups)
+      {
+        <tr><td class="ltr">@b.Name</td><td class="ltr">@((b.Size / 1024.0).ToString("#,0", System.Globalization.CultureInfo.InvariantCulture)) KB</td><td><bdi dir="ltr">@Ui.D(b.CreatedUtc)</bdi></td>
+            <td class="d-flex gap-1">
+              <a class="btn btn-sm btn-outline-secondary" href="/Admin/Backup?handler=Download&name=@Uri.EscapeDataString(b.Name)">@L["Download"]</a>
+              <form method="post" asp-page-handler="RestoreStored" asp-route-name="@b.Name"><button class="btn btn-sm btn-outline-danger">@L["Restore"]</button></form>
+            </td></tr>
+      }</tbody>
+    </table>
+    <p class="small text-muted">@L["Backups contain the database, attachments and a SHA-256 manifest. Older backups are pruned automatically."]</p>
+  </div>
+  <div class="col-lg-5">
+    <form method="post" asp-page-handler="Upload" enctype="multipart/form-data" class="card"><div class="card-body">
+      <h2 class="h6">@L["Restore from a backup file"]</h2>
+      <p class="small text-muted">@L["The current data is backed up automatically (pre-restore) before restoring. All users are signed out."]</p>
+      <input type="file" name="file" class="form-control form-control-sm mb-2" accept=".zip" required />
+      <button class="btn btn-sm btn-outline-danger">@L["Restore"]</button>
+    </div></form>
+  </div>
+</div>

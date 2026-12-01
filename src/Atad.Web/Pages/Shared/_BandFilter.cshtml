@@ -1,0 +1,8 @@
+@model (StatusBand? Selected, Atad.Business.Services.BandSummary Summary, string RedText, string OrangeText, string GreenText, string GrayText)
+<div class="d-flex flex-wrap gap-2 mb-2">
+  <a class="@Ui.BandClass(StatusBand.Red)" href="?band=Red">@Model.RedText: @Model.Summary.Red</a>
+  <a class="@Ui.BandClass(StatusBand.Orange)" href="?band=Orange">@Model.OrangeText: @Model.Summary.Orange</a>
+  <a class="@Ui.BandClass(StatusBand.Green)" href="?band=Green">@Model.GreenText: @Model.Summary.Green</a>
+  <a class="@Ui.BandClass(StatusBand.Gray)" href="?band=Gray">@Model.GrayText: @Model.Summary.Gray</a>
+  @if (Model.Selected is not null) { <a class="btn btn-sm btn-link" href="?">@L["Show all"]</a> }
+</div>

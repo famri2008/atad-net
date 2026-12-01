@@ -1,0 +1,42 @@
+@page
+@model Atad.Web.Pages.ShelfLife.IndexModel
+@{ ViewData["Title"] = L["Shelf life"]; }
+<div class="d-flex justify-content-between align-items-center">
+  <h1 class="section-title">@L["Shelf-life items"]</h1>
+  <a class="btn btn-sm btn-outline-secondary" href="/ShelfLife/Extensions">@L["Extension requests"]</a>
+</div>
+@{ var bandModel = (Model.Band, Model.Summary!, L["Expired"].Value, L["Near expiry"].Value, L["Valid"].Value, L["No date"].Value); }
+<partial name="_BandFilter" model="bandModel" />
+<form method="get" class="row g-2 mb-3">
+  <input type="hidden" name="band" value="@Model.Band" />
+  <div class="col-md-4"><partial name="_WarehouseFilter" model="(Model.Warehouses, Model.Wh)" /></div>
+  <div class="col-md-3"><input name="q" value="@Model.Q" class="form-control form-control-sm" placeholder="@L["Search NSN, name, lot"]" /></div>
+  <div class="col-md-2"><input name="days" value="@Model.Days" type="number" min="1" max="3650" class="form-control form-control-sm" placeholder="@L["Within days"]" /></div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">@L["Search"]</button></div>
+</form>
+<partial name="_Errors" />
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle">
+  <thead><tr><th>@L["Status"]</th><th>@L["Warehouse"]</th><th>NSN</th><th>@L["Name"]</th><th>@L["Lot"]</th><th>@L["SL type"]</th><th>@L["Qty"]</th><th>@L["Effective expiry"]</th><th>@L["Days left"]</th><th>@L["Recommended cond."]</th><th></th></tr></thead>
+  <tbody>
+  @foreach (var r in Model.Rows)
+  {
+    var b = r.Balance;
+    <tr>
+      <td><span class="@Ui.BandClass(r.Band)">@L["SLS." + r.Status]</span></td>
+      <td class="ltr">@b.Warehouse?.Code</td><td class="nowrap"><bdi dir="ltr">@b.Item?.Nsn</bdi></td><td>@(b.Item is null ? "" : Ui.Name(b.Item.NameAr, b.Item.NameEn))</td>
+      <td class="ltr">@b.LotNo</td><td class="ltr">@r.SlType</td><td class="ltr">@Ui.N(b.Quantity)</td>
+      <td><bdi dir="ltr">@Ui.D(r.EffectiveExpiry)</bdi></td><td class="ltr">@r.DaysLeft</td><td class="ltr">@r.RecommendedCondition</td>
+      <td class="nowrap">
+        @if (Me.Has(Permissions.AssetManage))
+        {
+          if (r.ExtensionEligible) { <a class="btn btn-sm btn-outline-success" href="/ShelfLife/Request?balanceId=@b.Id">@L["Request extension"]</a> }
+          if (!b.Opened) { <form method="post" asp-page-handler="Opened" asp-route-balanceId="@b.Id" class="d-inline"><button class="btn btn-sm btn-outline-secondary">@L["Mark opened"]</button></form> }
+          else { <span class="small text-muted">@L["Opened"]</span> }
+        }
+      </td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>

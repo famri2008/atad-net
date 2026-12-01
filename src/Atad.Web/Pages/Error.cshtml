@@ -1,0 +1,6 @@
+@page
+@model Atad.Web.Pages.ErrorModel
+@{ ViewData["Title"] = L["Error"]; }
+<div class="alert alert-danger mt-4">@L["An unexpected error occurred. The details were recorded in the server log."]</div>
+<p class="small text-muted">@L["Reference"]: <bdi dir="ltr">@Model.RequestId</bdi></p>
+<a href="/" class="btn btn-outline-secondary btn-sm">@L["Home"]</a>

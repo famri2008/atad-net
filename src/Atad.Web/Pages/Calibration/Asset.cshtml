@@ -1,0 +1,82 @@
+@page
+@model Atad.Web.Pages.Calibration.AssetModel
+@{ var a = Model.Asset!; var r = Model.Row!; ViewData["Title"] = a.AssetNo; }
+<h1 class="section-title"><bdi dir="ltr">@a.AssetNo</bdi> — @(a.Item is null ? "" : Ui.Name(a.Item.NameAr, a.Item.NameEn)) <span class="@Ui.BandClass(r.Band)">@L["CS." + r.Status]</span></h1>
+<partial name="_Errors" />
+<dl class="row small">
+  <dt class="col-sm-2">@L["Serial"]</dt><dd class="col-sm-4 ltr">@a.SerialNo</dd>
+  <dt class="col-sm-2">NSN</dt><dd class="col-sm-4"><bdi dir="ltr">@a.Item?.Nsn</bdi></dd>
+  <dt class="col-sm-2">@L["Interval (months)"]</dt><dd class="col-sm-4 ltr">@a.Item?.CalibrationMonths</dd>
+  <dt class="col-sm-2">@L["Calibration standard"]</dt><dd class="col-sm-4">@a.Item?.CalibrationStandard</dd>
+  <dt class="col-sm-2">@L["Due"]</dt><dd class="col-sm-4"><bdi dir="ltr">@Ui.D(r.Source.EffectiveDue)</bdi> @if (r.Source.ExtendedDue is not null) { <span class="small text-muted">(@L["extended"])</span> }</dd>
+  <dt class="col-sm-2">@L["Days left"]</dt><dd class="col-sm-4 ltr">@r.DaysLeft</dd>
+</dl>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <h2 class="h6">@L["Calibration history"]</h2>
+    <table class="table table-sm">
+      <thead><tr><th>@L["Date"]</th><th>@L["Next due"]</th><th>@L["Result"]</th><th>@L["Cert. no."]</th><th>@L["Laboratory"]</th><th>@L["Certificate"]</th></tr></thead>
+      <tbody>@foreach (var c in Model.Records)
+      {
+        <tr><td><bdi dir="ltr">@Ui.D(c.CalibratedOn)</bdi></td><td><bdi dir="ltr">@Ui.D(c.NextDue)</bdi></td>
+            <td><span class="@(c.Result == CalibrationResult.Fail ? "band band-red" : c.Result == CalibrationResult.Limited ? "band band-orange" : "band band-green")">@L["CR." + c.Result]</span></td>
+            <td class="ltr">@c.CertificateNo</td><td>@c.Lab</td>
+            <td>@foreach (var f in Model.RecordFiles.GetValueOrDefault(c.Id) ?? new()) { <a href="/files/@f.Id"><bdi>@f.OriginalName</bdi></a> }</td></tr>
+      }</tbody>
+    </table>
+    <h2 class="h6">@L["Extension requests"]</h2>
+    <table class="table table-sm">
+      <thead><tr><th>@L["Days"]</th><th>@L["Current due"]</th><th>@L["New due"]</th><th>@L["Reason"]</th><th>@L["Status"]</th><th></th></tr></thead>
+      <tbody>@foreach (var e in Model.Extensions)
+      {
+        <tr><td class="ltr">@e.RequestedDays</td><td><bdi dir="ltr">@Ui.D(e.CurrentDue)</bdi></td><td><bdi dir="ltr">@Ui.D(e.NewDue)</bdi></td><td class="small">@e.Reason<br /><span class="text-muted ltr">@e.RequestedBy</span></td>
+            <td><span class="badge text-bg-light border">@L["APS." + e.Status]</span>
+              @foreach (var f in Model.ExtensionFiles.GetValueOrDefault(e.Id) ?? new()) { <br /><a href="/files/@f.Id" class="small"><bdi>@f.OriginalName</bdi></a> }</td>
+            <td>
+              @if (e.Status == ApprovalStatus.Pending)
+              {
+                if (Me.Has(Permissions.AssetManage) || Me.Has(Permissions.Approve))
+                {
+                  <form method="post" asp-page-handler="ExtCert" asp-route-id="@a.Id" asp-route-extensionId="@e.Id" enctype="multipart/form-data" class="d-flex gap-1 mb-1">
+                    <input type="file" name="file" class="form-control form-control-sm" accept=".pdf,.png,.jpg,.jpeg" required />
+                    <button class="btn btn-sm btn-outline-secondary">@L["Upload"]</button>
+                  </form>
+                }
+                if (Me.Has(Permissions.Approve) && e.RequestedBy != Me.UserName)
+                {
+                  <form method="post" asp-page-handler="Decide" asp-route-id="@a.Id" asp-route-extensionId="@e.Id" class="d-flex gap-1">
+                    <input name="note" class="form-control form-control-sm" placeholder="@L["Decision note"]" required maxlength="500" />
+                    <button name="approve" value="true" class="btn btn-sm btn-success">@L["Approve"]</button>
+                    <button name="approve" value="false" class="btn btn-sm btn-outline-danger">@L["Reject"]</button>
+                  </form>
+                }
+              }
+            </td></tr>
+      }</tbody>
+    </table>
+  </div>
+  @if (Me.Has(Permissions.AssetManage))
+  {
+  <div class="col-lg-5">
+    <form method="post" asp-page-handler="Record" asp-route-id="@a.Id" enctype="multipart/form-data" class="card mb-3"><div class="card-body">
+      <h2 class="h6">@L["Record calibration"]</h2>
+      <div class="row g-2">
+        <div class="col-6"><label class="form-label">@L["Date"]</label><input name="calibratedOn" type="date" class="form-control form-control-sm" required /></div>
+        <div class="col-6"><label class="form-label">@L["Result"]</label><select name="result" class="form-select form-select-sm">@foreach (var x in Enum.GetValues<CalibrationResult>()) { <option value="@x">@L["CR." + x]</option> }</select></div>
+        <div class="col-6"><label class="form-label">@L["Cert. no."]</label><input name="certificateNo" class="form-control form-control-sm" dir="ltr" maxlength="60" /></div>
+        <div class="col-6"><label class="form-label">@L["Laboratory"]</label><input name="lab" class="form-control form-control-sm" maxlength="120" /></div>
+        <div class="col-12"><label class="form-label">@L["Certificate file (PDF/PNG/JPG, max 10 MB)"]</label><input type="file" name="file" class="form-control form-control-sm" accept=".pdf,.png,.jpg,.jpeg" /></div>
+      </div>
+      <button class="btn btn-sm btn-success mt-2">@L["Save"]</button>
+    </div></form>
+    <form method="post" asp-page-handler="Extend" asp-route-id="@a.Id" class="card"><div class="card-body">
+      <h2 class="h6">@L["Request due-date extension"]</h2>
+      <div class="row g-2">
+        <div class="col-4"><label class="form-label">@L["Days (max 180)"]</label><input name="days" type="number" min="1" max="180" class="form-control form-control-sm" required /></div>
+        <div class="col-8"><label class="form-label">@L["Reason"]</label><input name="reason" class="form-control form-control-sm" required maxlength="500" /></div>
+      </div>
+      <button class="btn btn-sm btn-outline-success mt-2">@L["Submit request"]</button>
+    </div></form>
+  </div>
+  }
+</div>

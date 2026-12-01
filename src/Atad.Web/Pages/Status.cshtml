@@ -1,0 +1,7 @@
+@page
+@model Atad.Web.Pages.StatusModel
+@{ ViewData["Title"] = Model.Code.ToString(); }
+<div class="alert @(Model.Code == 404 ? "alert-secondary" : "alert-warning") mt-4">
+  <strong class="ltr">@Model.Code</strong> — @Model.Message
+</div>
+<a href="/" class="btn btn-outline-secondary btn-sm">@L["Home"]</a>

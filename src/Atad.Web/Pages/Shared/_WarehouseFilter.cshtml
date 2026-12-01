@@ -1,0 +1,5 @@
+@model (IReadOnlyList<Atad.Domain.Entities.Warehouse> List, int? Selected)
+<select name="wh" class="form-select form-select-sm">
+  <option value="">@L["All warehouses in scope"]</option>
+  @foreach (var w in Model.List) { <option value="@w.Id" selected="@(Model.Selected == w.Id)">@w.Code — @Ui.Name(w.NameAr, w.NameEn)</option> }
+</select>

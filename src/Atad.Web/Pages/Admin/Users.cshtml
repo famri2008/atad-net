@@ -1,0 +1,35 @@
+@page
+@model Atad.Web.Pages.Admin.UsersModel
+@{ ViewData["Title"] = L["Users"]; }
+<h1 class="section-title">@L["Users and roles"]</h1>
+@if (Model.TempPassword is not null)
+{
+  <div class="alert alert-warning">@L["One-time password for"] <bdi dir="ltr">@Model.CreatedUser</bdi>: <code dir="ltr">@Model.TempPassword</code><br /><span class="small">@L["Shown once only. The user must change it at first sign-in."]</span></div>
+}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <table class="table table-sm table-hover align-middle">
+      <thead><tr><th>@L["User code"]</th><th>@L["Rank"]</th><th>@L["Position"]</th><th>@L["Role"]</th><th>@L["Unit"]</th><th>@L["Status"]</th><th>@L["Last sign-in"]</th></tr></thead>
+      <tbody>@foreach (var u in Model.Rows)
+      {
+        <tr><td><a href="/Admin/User?id=@u.Id"><bdi dir="ltr">@u.UserName</bdi></a></td><td>@u.Rank</td><td>@u.Position</td><td>@L["ROLE." + u.Role]</td>
+            <td class="ltr">@Model.Units.FirstOrDefault(x => x.Id == u.HomeUnitId)?.Code</td>
+            <td>@if (!u.Active) { <span class="band band-gray">@L["Disabled"]</span> } else if (u.LockedOut) { <span class="band band-red">@L["Locked"]</span> } else { <span class="band band-green">@L["Active"]</span> }
+                @if (u.MustChangePassword) { <span class="small text-muted"> · @L["must change password"]</span> }</td>
+            <td><bdi dir="ltr">@Ui.D(u.LastLoginAt)</bdi></td></tr>
+      }</tbody>
+    </table>
+  </div>
+  <div class="col-lg-4">
+    <form method="post" class="card"><div class="card-body">
+      <h2 class="h6">@L["New user"]</h2>
+      <partial name="_Errors" />
+      <div class="mb-2"><label class="form-label" asp-for="Input.UserName">@L["User code (no personal names)"]</label><input asp-for="Input.UserName" class="form-control form-control-sm" dir="ltr" placeholder="bn12.keeper" /></div>
+      <div class="mb-2"><label class="form-label" asp-for="Input.Rank">@L["Rank"]</label><input asp-for="Input.Rank" class="form-control form-control-sm" /></div>
+      <div class="mb-2"><label class="form-label" asp-for="Input.Position">@L["Position"]</label><input asp-for="Input.Position" class="form-control form-control-sm" /></div>
+      <div class="mb-2"><label class="form-label" asp-for="Input.Role">@L["Role"]</label><select asp-for="Input.Role" class="form-select form-select-sm">@foreach (var r in Roles.All) { <option value="@r">@L["ROLE." + r]</option> }</select></div>
+      <div class="mb-2"><label class="form-label" asp-for="Input.HomeUnitId">@L["Unit (data scope)"]</label><select asp-for="Input.HomeUnitId" class="form-select form-select-sm"><option value="">—</option>@foreach (var u in Model.Units) { <option value="@u.Id">@u.Code</option> }</select></div>
+      <button class="btn btn-sm btn-success">@L["Create"]</button>
+    </div></form>
+  </div>
+</div>

@@ -1,0 +1,24 @@
+@page
+@model Atad.Web.Pages.Requisitions.IndexModel
+@{ ViewData["Title"] = L["Requisitions"]; }
+<div class="d-flex justify-content-between align-items-center">
+  <h1 class="section-title">@L["Supply requisitions"]</h1>
+  @if (Me.Has(Permissions.ReqCreate)) { <a class="btn btn-sm btn-success" href="/Requisitions/Create">@L["New requisition"]</a> }
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3"><select name="status" class="form-select form-select-sm"><option value="">@L["All statuses"]</option>
+    @foreach (var s in Enum.GetValues<RequisitionStatus>()) { <option value="@s" selected="@(Model.Status == s)">@L["RST." + s]</option> }</select></div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button></div>
+</form>
+<table class="table table-sm table-hover align-middle">
+  <thead><tr><th>@L["Number"]</th><th>@L["Requesting unit"]</th><th>@L["Supplier"]</th><th>@L["Priority"]</th><th>@L["Status"]</th><th>@L["Lines"]</th><th>@L["Created"]</th></tr></thead>
+  <tbody>
+  @foreach (var r in Model.Result!.Rows)
+  {
+    <tr><td class="nowrap"><a href="/Requisitions/Details?id=@r.Id"><bdi dir="ltr">@r.Number</bdi></a></td>
+        <td class="ltr">@r.RequestingWarehouse?.Code</td><td class="ltr">@r.SupplyingWarehouse?.Code</td><td class="ltr">@r.Priority.ToString("00")</td>
+        <td><span class="badge text-bg-light border">@L["RST." + r.Status]</span></td><td class="ltr">@r.Lines.Count</td><td><bdi dir="ltr">@Ui.D(r.CreatedAt)</bdi></td></tr>
+  }
+  </tbody>
+</table>
+<partial name="_Pager" model="(Model.Result.Page, Model.Result.Size, Model.Result.Total)" />

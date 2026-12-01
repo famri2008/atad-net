@@ -1,0 +1,40 @@
+@page
+@model Atad.Web.Pages.Documents.IndexModel
+@{ ViewData["Title"] = L["Documents"]; }
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <h1 class="section-title">@L["Stock documents"]</h1>
+  @if (Me.Has(Permissions.DocCreate))
+  {
+    <div class="d-flex gap-1">
+      <a class="btn btn-sm btn-success" href="/Documents/Receipt">@L["New receipt"]</a>
+      <a class="btn btn-sm btn-outline-success" href="/Documents/Outbound?type=Issue">@L["New issue"]</a>
+      <a class="btn btn-sm btn-outline-success" href="/Documents/Outbound?type=Transfer">@L["New transfer"]</a>
+      <a class="btn btn-sm btn-outline-secondary" href="/Documents/Adjust">@L["New adjustment"]</a>
+    </div>
+  }
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3">
+    <select name="type" class="form-select form-select-sm">
+      <option value="">@L["All types"]</option>
+      @foreach (var t in new[] { DocumentType.Receipt, DocumentType.Issue, DocumentType.Transfer, DocumentType.Adjust }) { <option value="@t" selected="@(Model.Type == t)">@L["DOC." + t]</option> }
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle">
+  <thead><tr><th>@L["Number"]</th><th>@L["Type"]</th><th>DIC</th><th>@L["Status"]</th><th>@L["Warehouse"]</th><th>@L["To"]</th><th>@L["Created by"]</th><th>@L["Created"]</th></tr></thead>
+  <tbody>
+  @foreach (var d in Model.Result!.Rows)
+  {
+    <tr>
+      <td class="nowrap"><a href="/Documents/Details?id=@d.Id"><bdi dir="ltr">@d.Number</bdi></a></td>
+      <td>@L["DOC." + d.Type]</td><td class="ltr">@d.Dic</td><td><span class="badge text-bg-light border">@L["DST." + d.Status]</span></td>
+      <td class="ltr">@d.Warehouse?.Code</td><td class="ltr">@d.ToWarehouse?.Code</td><td class="ltr small">@d.CreatedBy</td><td><bdi dir="ltr">@Ui.D(d.CreatedAt)</bdi></td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>
+<partial name="_Pager" model="(Model.Result.Page, Model.Result.Size, Model.Result.Total)" />

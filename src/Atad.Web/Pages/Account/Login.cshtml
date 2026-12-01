@@ -1,0 +1,70 @@
+@page
+@model Atad.Web.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = L["Sign in"];
+    ViewData["FullPage"] = true;
+    var ar = Ui.IsArabic;
+    var path = HttpContext.Request.Path.Value ?? "/Account/Login";
+}
+<div class="auth-shell">
+    <aside class="auth-brand-panel">
+        <a class="auth-brand-mark" href="/">
+            <span class="auth-brand-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5C4 5.57 5.57 4 7.5 4h9C18.43 4 20 5.57 20 7.5v9c0 1.93-1.57 3.5-3.5 3.5h-9A3.5 3.5 0 0 1 4 16.5v-9Z" stroke="currentColor" stroke-width="2"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </span>
+            <span>@L["ATAD"]</span>
+        </a>
+        <div class="auth-brand-copy">
+            <span class="auth-eyebrow">@(ar ? "منصة إدارة المستودعات" : "WAREHOUSE MANAGEMENT")</span>
+            <h1>@(ar ? "إدارة العتاد بثقة ووضوح." : "Your logistics workspace, organized.")</h1>
+            <p>@(ar ? "تابع المخزون والطلبات والمستندات من مساحة عمل آمنة ومتكاملة." : "Manage stock, requisitions, and operational records from one secure workspace.")</p>
+        </div>
+        <div class="auth-brand-footer">@L["Demonstration build — non-official — demo data"]</div>
+        <span class="auth-orbit auth-orbit-one" aria-hidden="true"></span>
+        <span class="auth-orbit auth-orbit-two" aria-hidden="true"></span>
+    </aside>
+
+    <main class="auth-main-panel">
+        <div class="auth-toolbar">
+            <span class="auth-demo-badge"><span aria-hidden="true"></span>@(ar ? "نسخة تجريبية" : "DEMO ENVIRONMENT")</span>
+            <form method="post" asp-page="/Culture" class="m-0">
+                <input type="hidden" name="culture" value="@(ar ? "en" : "ar")" />
+                <input type="hidden" name="returnUrl" value="@path" />
+                <button type="submit" class="auth-language">@(ar ? "English" : "العربية")</button>
+            </form>
+        </div>
+        <section class="auth-card" aria-labelledby="login-title">
+            <div class="auth-card-heading">
+                <span class="auth-welcome-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 9a8 8 0 0 1 16 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </span>
+                <h2 id="login-title">@L["Sign in"]</h2>
+                <p>@(ar ? "أدخل بيانات حسابك للمتابعة إلى مساحة العمل." : "Sign in to continue to your secure workspace.")</p>
+            </div>
+            <form method="post">
+                <partial name="_Errors" />
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="auth-field">
+                    <label asp-for="UserName" class="form-label">@L["User code"]</label>
+                    <div class="auth-input-wrap">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                        <input asp-for="UserName" class="form-control" dir="ltr" autocomplete="username" autofocus />
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label asp-for="Password" class="form-label">@L["Password"]</label>
+                    <div class="auth-input-wrap">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                        <input asp-for="Password" class="form-control" dir="ltr" autocomplete="current-password" />
+                    </div>
+                </div>
+                <button type="submit" class="btn auth-submit">@L["Sign in"]</button>
+            </form>
+            <div class="auth-security-note">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>@L["Accounts are locked for 15 minutes after 5 failed attempts."]</span>
+            </div>
+        </section>
+        <footer class="auth-page-footer">@L["ATAD — warehouse and ammunition management (demo, non-official)"]</footer>
+    </main>
+</div>

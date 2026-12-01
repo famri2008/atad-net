@@ -1,0 +1,26 @@
+@page
+@model Atad.Web.Pages.Stock.IndexModel
+@{ ViewData["Title"] = L["Stock"]; }
+<h1 class="section-title">@L["Stock on hand"]</h1>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><partial name="_WarehouseFilter" model="(Model.Warehouses, Model.Wh)" /></div>
+  <div class="col-md-4"><input name="q" value="@Model.Q" class="form-control form-control-sm" placeholder="@L["Search NSN, name, lot"]" /></div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">@L["Search"]</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle">
+  <thead><tr><th>@L["Warehouse"]</th><th>@L["Location"]</th><th>NSN</th><th>@L["Name"]</th><th>@L["Lot"]</th><th>@L["Serial"]</th><th>@L["Cond."]</th><th>@L["Qty"]</th><th>@L["Expiry"]</th></tr></thead>
+  <tbody>
+  @foreach (var b in Model.Result!.Rows)
+  {
+    <tr>
+      <td class="ltr">@b.Warehouse?.Code</td><td class="ltr">@b.Location?.Code</td>
+      <td class="nowrap"><bdi dir="ltr">@b.Item?.Nsn</bdi></td><td>@(b.Item is null ? "" : Ui.Name(b.Item.NameAr, b.Item.NameEn))</td>
+      <td class="ltr">@b.LotNo</td><td class="ltr">@b.SerialNo</td><td class="ltr">@b.Condition</td>
+      <td class="ltr">@Ui.N(b.Quantity) @b.Item?.UnitOfIssue</td><td><bdi dir="ltr">@Ui.D(b.Expiry)</bdi></td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>
+<partial name="_Pager" model="(Model.Result.Page, Model.Result.Size, Model.Result.Total)" />

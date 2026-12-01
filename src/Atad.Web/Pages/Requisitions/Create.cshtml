@@ -1,0 +1,26 @@
+@page
+@model Atad.Web.Pages.Requisitions.CreateModel
+@{ ViewData["Title"] = L["New requisition"]; }
+<h1 class="section-title">@L["New requisition"]</h1>
+<form method="post" class="card"><div class="card-body">
+  <partial name="_Errors" />
+  <div class="row g-2 mb-2">
+    <div class="col-md-4"><label class="form-label" asp-for="Input.RequestingWarehouseId">@L["Requesting warehouse"]</label>
+      <select asp-for="Input.RequestingWarehouseId" class="form-select form-select-sm">@foreach (var w in Model.Warehouses) { <option value="@w.Id">@w.Code — @Ui.Name(w.NameAr, w.NameEn)</option> }</select></div>
+    <div class="col-md-4"><label class="form-label" asp-for="Input.SupplyingWarehouseId">@L["Supplier (default: normal source of supply)"]</label>
+      <select asp-for="Input.SupplyingWarehouseId" class="form-select form-select-sm"><option value="">@L["Default"]</option>@foreach (var w in Model.AllWarehouses) { <option value="@w.Id">@w.Code</option> }</select></div>
+    <div class="col-md-2"><label class="form-label" asp-for="Input.Priority">@L["Priority"]</label><input asp-for="Input.Priority" class="form-control form-control-sm" dir="ltr" min="1" max="15" /></div>
+  </div>
+  <div class="mb-2"><label class="form-label" asp-for="Input.Justification">@L["Justification"]</label><input asp-for="Input.Justification" class="form-control form-control-sm" /></div>
+  <table class="table table-sm">
+    <thead><tr><th>@L["Item"]</th><th>@L["Qty"]</th></tr></thead>
+    <tbody>
+    @for (var i = 0; i < Model.Rows.Count; i++)
+    {
+      <tr><td><select asp-for="Rows[i].ItemId" class="form-select form-select-sm"><option value="0">—</option>@foreach (var it in Model.Items) { <option value="@it.Id">@it.Nsn · @Ui.Name(it.NameAr, it.NameEn)</option> }</select></td>
+          <td><input asp-for="Rows[i].Quantity" class="form-control form-control-sm" dir="ltr" /></td></tr>
+    }
+    </tbody>
+  </table>
+  <button class="btn btn-sm btn-success">@L["Save"]</button>
+</div></form>

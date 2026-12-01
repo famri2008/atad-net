@@ -1,0 +1,60 @@
+@page
+@model Atad.Web.Pages.Documents.DetailsModel
+@{ var d = Model.Doc!; ViewData["Title"] = d.Number; }
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <h1 class="section-title"><bdi dir="ltr">@d.Number</bdi> — @L["DOC." + d.Type] <span class="badge text-bg-light border">@L["DST." + d.Status]</span></h1>
+  <div class="d-flex gap-1">
+    @if (d.Status == DocumentStatus.Draft && (d.Type == DocumentType.Receipt ? Me.Has(Permissions.Receive) : Me.Has(Permissions.Approve)))
+    {
+      <form method="post" asp-page-handler="Post" asp-route-id="@d.Id"><button class="btn btn-sm btn-success">@L["Post document"]</button></form>
+    }
+  </div>
+</div>
+<partial name="_Errors" />
+<dl class="row small">
+  <dt class="col-sm-2">DIC</dt><dd class="col-sm-4 ltr">@d.Dic</dd>
+  <dt class="col-sm-2">@L["Warehouse"]</dt><dd class="col-sm-4 ltr">@d.Warehouse?.Code</dd>
+  @if (d.ToWarehouse is not null) { <dt class="col-sm-2">@L["To"]</dt><dd class="col-sm-4 ltr">@d.ToWarehouse.Code</dd> }
+  @if (!string.IsNullOrEmpty(d.Reference)) { <dt class="col-sm-2">@L["Reference"]</dt><dd class="col-sm-4 ltr">@d.Reference</dd> }
+  @if (!string.IsNullOrEmpty(d.PurchaseOrderNo)) { <dt class="col-sm-2">@L["Purchase order"]</dt><dd class="col-sm-4 ltr">@d.PurchaseOrderNo</dd> }
+  <dt class="col-sm-2">@L["Created by"]</dt><dd class="col-sm-4"><bdi dir="ltr">@d.CreatedBy · @Ui.D(d.CreatedAt)</bdi></dd>
+  @if (d.PostedBy is not null) { <dt class="col-sm-2">@L["Posted by"]</dt><dd class="col-sm-4"><bdi dir="ltr">@d.PostedBy · @Ui.D(d.PostedAt)</bdi></dd> }
+  @if (d.ReceivedBy is not null) { <dt class="col-sm-2">@L["Received by"]</dt><dd class="col-sm-4"><bdi dir="ltr">@d.ReceivedBy · @Ui.D(d.ReceivedAt)</bdi></dd> }
+  @if (!string.IsNullOrEmpty(d.Notes)) { <dt class="col-sm-2">@L["Notes"]</dt><dd class="col-sm-10">@d.Notes</dd> }
+</dl>
+<div class="table-responsive">
+<table class="table table-sm align-middle">
+  <thead><tr><th>NSN</th><th>@L["Name"]</th><th>@L["Location"]</th><th>@L["Lot"]</th><th>@L["Serial"]</th><th>@L["Cond."]</th><th>@L["Qty"]</th><th>@L["Expiry"]</th><th>@L["Certificate"]</th></tr></thead>
+  <tbody>
+  @foreach (var l in d.Lines)
+  {
+    var cert = Model.Certificates.FirstOrDefault(c => c.ItemId == l.ItemId && c.LotNo == l.LotNo && c.SerialNo == l.SerialNo);
+    <tr>
+      <td class="nowrap"><bdi dir="ltr">@l.Item?.Nsn</bdi></td><td>@(l.Item is null ? "" : Ui.Name(l.Item.NameAr, l.Item.NameEn))</td>
+      <td class="ltr">@l.Location?.Code</td><td class="ltr">@l.LotNo</td><td class="ltr">@l.SerialNo</td><td class="ltr">@l.Condition</td>
+      <td class="ltr">@Ui.N(l.Quantity)</td><td><bdi dir="ltr">@Ui.D(l.Expiry)</bdi></td>
+      <td>
+        @if (cert is not null) { <a href="/files/@cert.AttachmentId"><bdi dir="ltr">@cert.CertificateNo</bdi></a> }
+        else if (d.Type == DocumentType.Receipt && Me.Has(Permissions.DocCreate))
+        {
+          <form method="post" asp-page-handler="Cert" asp-route-id="@d.Id" enctype="multipart/form-data" class="d-flex gap-1">
+            <input type="hidden" name="lineId" value="@l.Id" />
+            <input name="certNo" class="form-control form-control-sm" dir="ltr" placeholder="@L["Cert. no."]" required maxlength="60" />
+            <input type="file" name="file" class="form-control form-control-sm" accept=".pdf,.png,.jpg,.jpeg" required />
+            <button class="btn btn-sm btn-outline-secondary">@L["Attach"]</button>
+          </form>
+        }
+      </td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>
+@if (d.Type == DocumentType.Transfer && d.Status == DocumentStatus.InTransit && Me.Has(Permissions.Receive) && Model.DestinationLocations.Count > 0)
+{
+  <form method="post" asp-page-handler="Receive" asp-route-id="@d.Id" class="card"><div class="card-body row g-2 align-items-end">
+    <div class="col-md-4"><label class="form-label">@L["Receive into location"]</label>
+      <select name="locationId" class="form-select form-select-sm">@foreach (var l in Model.DestinationLocations) { <option value="@l.Id">@l.Code</option> }</select></div>
+    <div class="col-auto"><button class="btn btn-sm btn-success">@L["Confirm receipt"]</button></div>
+  </div></form>
+}

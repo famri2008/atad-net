@@ -1,0 +1,40 @@
+@page
+@model Atad.Web.Pages.Requisitions.DetailsModel
+@{ var r = Model.Req!; ViewData["Title"] = r.Number; }
+<h1 class="section-title"><bdi dir="ltr">@r.Number</bdi> <span class="badge text-bg-light border">@L["RST." + r.Status]</span></h1>
+<partial name="_Errors" />
+<dl class="row small">
+  <dt class="col-sm-2">@L["Requesting unit"]</dt><dd class="col-sm-4 ltr">@r.RequestingWarehouse?.Code</dd>
+  <dt class="col-sm-2">@L["Supplier"]</dt><dd class="col-sm-4 ltr">@r.SupplyingWarehouse?.Code</dd>
+  <dt class="col-sm-2">@L["Priority"]</dt><dd class="col-sm-4 ltr">@r.Priority.ToString("00")</dd>
+  <dt class="col-sm-2">@L["Requested by"]</dt><dd class="col-sm-4"><bdi dir="ltr">@r.RequestedBy · @Ui.D(r.CreatedAt)</bdi></dd>
+  <dt class="col-sm-2">@L["Justification"]</dt><dd class="col-sm-10">@r.Justification</dd>
+  @if (r.DecidedBy is not null) { <dt class="col-sm-2">@L["Decision"]</dt><dd class="col-sm-10"><bdi dir="ltr">@r.DecidedBy · @Ui.D(r.DecidedAt)</bdi> @r.DecisionNote</dd> }
+  @if (r.FulfilmentDocumentId is { } fd) { <dt class="col-sm-2">@L["Transfer document"]</dt><dd class="col-sm-4"><a href="/Documents/Details?id=@fd">@L["Open"]</a></dd> }
+</dl>
+<table class="table table-sm">
+  <thead><tr><th>NSN</th><th>@L["Name"]</th><th>@L["Requested"]</th><th>@L["Issued"]</th></tr></thead>
+  <tbody>@foreach (var l in r.Lines) { <tr><td class="nowrap"><bdi dir="ltr">@l.Item?.Nsn</bdi></td><td>@(l.Item is null ? "" : Ui.Name(l.Item.NameAr, l.Item.NameEn))</td><td class="ltr">@Ui.N(l.Quantity)</td><td class="ltr">@Ui.N(l.IssuedQuantity)</td></tr> }</tbody>
+</table>
+<div class="d-flex flex-wrap gap-2">
+  @if (r.Status == RequisitionStatus.New && Me.Has(Permissions.ReqCreate))
+  {
+    <form method="post" asp-page-handler="Submit" asp-route-id="@r.Id"><button class="btn btn-sm btn-success">@L["Submit for approval"]</button></form>
+  }
+  @if (r.Status == RequisitionStatus.Submitted && Me.Has(Permissions.ReqApprove) && r.RequestedBy != Me.UserName)
+  {
+    <form method="post" asp-page-handler="Decide" asp-route-id="@r.Id" class="d-flex gap-1">
+      <input name="note" class="form-control form-control-sm" placeholder="@L["Note (required for rejection)"]" maxlength="500" />
+      <button name="approve" value="true" class="btn btn-sm btn-success">@L["Approve"]</button>
+      <button name="approve" value="false" class="btn btn-sm btn-outline-danger">@L["Reject"]</button>
+    </form>
+  }
+  @if (r.Status == RequisitionStatus.Approved && Me.Has(Permissions.ReqFulfill))
+  {
+    <form method="post" asp-page-handler="Fulfil" asp-route-id="@r.Id"><button class="btn btn-sm btn-success">@L["Fulfil (FEFO transfer)"]</button></form>
+  }
+  @if (r.Status is RequisitionStatus.New or RequisitionStatus.Submitted && Me.Has(Permissions.ReqCreate))
+  {
+    <form method="post" asp-page-handler="Cancel" asp-route-id="@r.Id"><button class="btn btn-sm btn-outline-secondary">@L["Cancel requisition"]</button></form>
+  }
+</div>

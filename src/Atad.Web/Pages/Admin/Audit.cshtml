@@ -1,0 +1,19 @@
+@page
+@model Atad.Web.Pages.Admin.AuditModel
+@{ ViewData["Title"] = L["Audit"]; }
+<h1 class="section-title">@L["Audit trail (append-only)"]</h1>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3"><input name="user" value="@Model.UserFilter" class="form-control form-control-sm" dir="ltr" placeholder="@L["User code"]" /></div>
+  <div class="col-md-3"><input name="action" value="@Model.ActionFilter" class="form-control form-control-sm" dir="ltr" placeholder="AUTH. / DOC. / REQ." /></div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-sm small align-middle">
+  <thead><tr><th>@L["Time"]</th><th>@L["User code"]</th><th>@L["Action"]</th><th>@L["Entity"]</th><th>@L["Reference"]</th><th>@L["Details"]</th><th>IP</th></tr></thead>
+  <tbody>@foreach (var a in Model.Result!.Rows)
+  {
+    <tr><td><bdi dir="ltr">@Ui.D(a.At)</bdi></td><td class="ltr">@a.UserName</td><td class="ltr">@a.Action</td><td class="ltr">@a.Entity</td><td class="ltr">@a.EntityId</td><td class="ltr text-break">@a.Details</td><td class="ltr">@a.IpAddress</td></tr>
+  }</tbody>
+</table>
+</div>
+<partial name="_Pager" model="(Model.Result.Page, Model.Result.Size, Model.Result.Total)" />

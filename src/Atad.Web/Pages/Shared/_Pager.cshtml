@@ -1,0 +1,14 @@
+@model (int Page, int Size, int Total)
+@{
+    var pages = Math.Max(1, (int)Math.Ceiling(Model.Total / (double)Model.Size));
+    var q = Context.Request.Query.Where(kv => kv.Key != "p").ToDictionary(kv => kv.Key, kv => kv.Value.ToString());
+}
+@if (pages > 1)
+{
+  <nav class="d-flex align-items-center gap-2 small">
+    @if (Model.Page > 1) { q["p"] = (Model.Page - 1).ToString(); <a class="btn btn-sm btn-outline-secondary" href="?@string.Join("&", q.Select(kv => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(kv.Value)}"))">‹</a> }
+    <span class="ltr">@Model.Page / @pages</span>
+    @if (Model.Page < pages) { q["p"] = (Model.Page + 1).ToString(); <a class="btn btn-sm btn-outline-secondary" href="?@string.Join("&", q.Select(kv => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(kv.Value)}"))">›</a> }
+    <span class="text-muted">(@Model.Total)</span>
+  </nav>
+}

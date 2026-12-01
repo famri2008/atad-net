@@ -1,0 +1,43 @@
+@page
+@model Atad.Web.Pages.Admin.UserModel
+@{ var u = Model.Account!; ViewData["Title"] = u.UserName; }
+<h1 class="section-title"><bdi dir="ltr">@u.UserName</bdi> — @L["ROLE." + u.RoleCode]</h1>
+@if (Model.TempPassword is not null)
+{
+  <div class="alert alert-warning">@L["New one-time password"]: <code dir="ltr">@Model.TempPassword</code><br /><span class="small">@L["Shown once only. The user must change it at first sign-in."]</span></div>
+}
+<partial name="_Errors" />
+<div class="row g-3">
+  <div class="col-lg-5">
+    <form method="post" asp-page-handler="Save" asp-route-id="@u.Id" class="card"><div class="card-body">
+      <h2 class="h6">@L["Account"]</h2>
+      <input type="hidden" asp-for="Input.UserName" />
+      <div class="mb-2"><label class="form-label" asp-for="Input.Rank">@L["Rank"]</label><input asp-for="Input.Rank" class="form-control form-control-sm" /></div>
+      <div class="mb-2"><label class="form-label" asp-for="Input.Position">@L["Position"]</label><input asp-for="Input.Position" class="form-control form-control-sm" /></div>
+      <div class="mb-2"><label class="form-label" asp-for="Input.Role">@L["Role"]</label><select asp-for="Input.Role" class="form-select form-select-sm">@foreach (var r in Roles.All) { <option value="@r">@L["ROLE." + r]</option> }</select></div>
+      <div class="mb-2"><label class="form-label" asp-for="Input.HomeUnitId">@L["Unit"]</label><select asp-for="Input.HomeUnitId" class="form-select form-select-sm"><option value="">—</option>@foreach (var x in Model.Units) { <option value="@x.Id">@x.Code</option> }</select></div>
+      <button class="btn btn-sm btn-success">@L["Save"]</button>
+    </div></form>
+    <div class="d-flex gap-2 mt-2">
+      <form method="post" asp-page-handler="Reset" asp-route-id="@u.Id"><button class="btn btn-sm btn-outline-secondary">@L["Reset password"]</button></form>
+      <form method="post" asp-page-handler="Active" asp-route-id="@u.Id" asp-route-active="@(!u.Active)"><button class="btn btn-sm @(u.Active ? "btn-outline-danger" : "btn-outline-success")">@(u.Active ? L["Disable"] : L["Enable"])</button></form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <form method="post" asp-page-handler="Grants" asp-route-id="@u.Id" class="card"><div class="card-body">
+      <h2 class="h6">@L["Data scope (units)"]</h2>
+      <p class="small text-muted">@L["The user sees the selected units; “include subordinates” extends visibility down the formation."]</p>
+      <table class="table table-sm">
+        <thead><tr><th>@L["Unit"]</th><th>@L["Granted"]</th><th>@L["Include subordinates"]</th></tr></thead>
+        <tbody>@foreach (var x in Model.Units)
+        {
+          var g = Model.Grants.FirstOrDefault(y => y.UnitId == x.Id);
+          <tr><td class="ltr">@x.Code</td>
+              <td><input type="checkbox" class="form-check-input" name="granted" value="@x.Id" checked="@(g is not null)" /></td>
+              <td><input type="checkbox" class="form-check-input" name="children" value="@x.Id" checked="@(g?.IncludeChildren ?? false)" /></td></tr>
+        }</tbody>
+      </table>
+      <button class="btn btn-sm btn-success">@L["Save scope"]</button>
+    </div></form>
+  </div>
+</div>

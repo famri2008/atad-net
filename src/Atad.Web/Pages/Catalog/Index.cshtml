@@ -1,0 +1,40 @@
+@page
+@model Atad.Web.Pages.Catalog.IndexModel
+@{ ViewData["Title"] = L["Catalogue"]; }
+<div class="d-flex justify-content-between align-items-center">
+  <h1 class="section-title">@L["Catalogue"]</h1>
+  @if (Me.Has(Permissions.Catalog)) { <a class="btn btn-sm btn-success" href="/Catalog/Edit">@L["New item"]</a> }
+</div>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><input name="q" value="@Model.Q" class="form-control form-control-sm" placeholder="@L["Search NSN, name, DODIC"]" /></div>
+  <div class="col-md-3">
+    <select name="cat" class="form-select form-select-sm">
+      <option value="">@L["All categories"]</option>
+      @foreach (var c in new[] { "AMMO", "GENERAL", "REPAIR_PART", "POL", "MEDICAL", "TEST_EQUIPMENT" })
+      { <option value="@c" selected="@(Model.Cat == c)">@L["CAT." + c]</option> }
+    </select>
+  </div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">@L["Search"]</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle">
+  <thead><tr><th>NSN</th><th>@L["Name"]</th><th>@L["UI"]</th><th>@L["Class"]</th><th>DODIC</th><th>@L["HD/CG"]</th><th>@L["SLC"]</th><th>@L["Controls"]</th><th></th></tr></thead>
+  <tbody>
+  @foreach (var i in Model.Result!.Rows)
+  {
+    <tr>
+      <td class="nowrap"><bdi dir="ltr">@i.Nsn</bdi></td>
+      <td>@Ui.Name(i.NameAr, i.NameEn)</td>
+      <td class="ltr">@i.UnitOfIssue</td>
+      <td class="ltr">@i.SupplyClass</td>
+      <td class="ltr">@i.Dodic</td>
+      <td class="ltr">@(i.HazardDivision is null ? "" : $"{i.HazardDivision}{i.CompatibilityGroup}")</td>
+      <td class="ltr">@i.ShelfLifeCode</td>
+      <td class="small">@(i.LotControlled ? L["Lot"] + " " : "")@(i.SerialControlled ? L["Serial"] + " " : "")@(i.CalibrationRequired ? L["Calibration"] : "")</td>
+      <td>@if (Me.Has(Permissions.Catalog)) { <a class="btn btn-sm btn-outline-secondary" href="/Catalog/Edit?id=@i.Id">@L["Edit"]</a> }</td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>
+<partial name="_Pager" model="(Model.Result.Page, Model.Result.Size, Model.Result.Total)" />

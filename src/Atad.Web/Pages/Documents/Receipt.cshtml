@@ -1,0 +1,48 @@
+@page
+@model Atad.Web.Pages.Documents.ReceiptModel
+@{ ViewData["Title"] = L["New receipt"]; }
+<h1 class="section-title">@L["New receipt"]</h1>
+<form method="get" class="row g-2 mb-3 align-items-end">
+  <div class="col-md-5"><label class="form-label">@L["1. Choose the receiving warehouse"]</label>
+    <select name="wh" class="form-select form-select-sm">
+      @foreach (var w in Model.Warehouses) { <option value="@w.Id" selected="@(Model.Input.WarehouseId == w.Id)">@w.Code — @Ui.Name(w.NameAr, w.NameEn)</option> }
+    </select></div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">@L["Select"]</button></div>
+</form>
+@if (Model.Input.WarehouseId > 0)
+{
+<form method="post" class="card"><div class="card-body">
+  <partial name="_Errors" />
+  <input type="hidden" asp-for="Input.WarehouseId" />
+  <div class="row g-2 mb-2">
+    <div class="col-md-3"><label class="form-label" asp-for="Input.PurchaseOrderNo">@L["Purchase order"]</label><input asp-for="Input.PurchaseOrderNo" class="form-control form-control-sm" dir="ltr" /></div>
+    <div class="col-md-3"><label class="form-label" asp-for="Input.Reference">@L["Reference"]</label><input asp-for="Input.Reference" class="form-control form-control-sm" dir="ltr" /></div>
+    <div class="col-md-2 form-check mt-4 ms-3"><input asp-for="Input.NotDueIn" class="form-check-input" /><label class="form-check-label" asp-for="Input.NotDueIn">@L["Not due-in"]</label></div>
+    <div class="col-md-3"><label class="form-label" asp-for="Input.Notes">@L["Notes"]</label><input asp-for="Input.Notes" class="form-control form-control-sm" /></div>
+  </div>
+  <div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>@L["Item"]</th><th>@L["Location"]</th><th>@L["Lot"]</th><th>@L["Serial"]</th><th>@L["Cond."]</th><th>@L["Qty"]</th><th>@L["Expiry"]</th><th>@L["Manufactured"]</th></tr></thead>
+    <tbody>
+    @for (var i = 0; i < Model.Rows.Count; i++)
+    {
+      <tr>
+        <td><select asp-for="Rows[i].ItemId" class="form-select form-select-sm"><option value="0">—</option>
+          @foreach (var it in Model.Items) { <option value="@it.Id">@it.Nsn · @Ui.Name(it.NameAr, it.NameEn)</option> }</select></td>
+        <td><select asp-for="Rows[i].LocationId" class="form-select form-select-sm"><option value="0">—</option>
+          @foreach (var l in Model.Locations) { <option value="@l.Id">@l.Code</option> }</select></td>
+        <td><input asp-for="Rows[i].LotNo" class="form-control form-control-sm" dir="ltr" /></td>
+        <td><input asp-for="Rows[i].SerialNo" class="form-control form-control-sm" dir="ltr" /></td>
+        <td><select asp-for="Rows[i].Condition" class="form-select form-select-sm">@foreach (var c in new[] { "A","B","C","D","E","F","G","H","J","K","L","M","N","P","Q","R","S" }) { <option value="@c">@c</option> }</select></td>
+        <td><input asp-for="Rows[i].Quantity" class="form-control form-control-sm" dir="ltr" /></td>
+        <td><input asp-for="Rows[i].Expiry" type="date" class="form-control form-control-sm" /></td>
+        <td><input asp-for="Rows[i].ManufacturedOn" type="date" class="form-control form-control-sm" /></td>
+      </tr>
+    }
+    </tbody>
+  </table>
+  </div>
+  <p class="small text-muted">@L["Empty rows are ignored. Ammunition requires a lot number; serial-controlled items require a serial number per unit."]</p>
+  <button class="btn btn-sm btn-success">@L["Save draft"]</button>
+</div></form>
+}

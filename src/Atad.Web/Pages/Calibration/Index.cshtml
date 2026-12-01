@@ -1,0 +1,30 @@
+@page
+@model Atad.Web.Pages.Calibration.IndexModel
+@{ ViewData["Title"] = L["Calibration"]; }
+<h1 class="section-title">@L["Equipment calibration"]</h1>
+@{ var bandModel = (Model.Band, Model.Summary!, L["Overdue / failed"].Value, L["Due soon"].Value, L["Valid"].Value, L["No record"].Value); }
+<partial name="_BandFilter" model="bandModel" />
+<form method="get" class="row g-2 mb-3">
+  <input type="hidden" name="band" value="@Model.Band" />
+  <div class="col-md-4"><input name="q" value="@Model.Q" class="form-control form-control-sm" placeholder="@L["Search asset, serial, NSN"]" /></div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">@L["Search"]</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-sm table-hover align-middle">
+  <thead><tr><th>@L["Status"]</th><th>@L["Asset no."]</th><th>@L["Serial"]</th><th>NSN</th><th>@L["Name"]</th><th>@L["Holder"]</th><th>@L["Last calibration"]</th><th>@L["Due"]</th><th>@L["Days left"]</th><th></th></tr></thead>
+  <tbody>
+  @foreach (var r in Model.Rows)
+  {
+    var a = r.Source.Asset;
+    <tr>
+      <td><span class="@Ui.BandClass(r.Band)">@L["CS." + r.Status]</span>@if (r.Source.HasPendingExtension) { <span class="small text-muted"> · @L["extension pending"]</span> }</td>
+      <td class="nowrap"><a href="/Calibration/Asset?id=@a.Id"><bdi dir="ltr">@a.AssetNo</bdi></a></td><td class="ltr">@a.SerialNo</td>
+      <td class="nowrap"><bdi dir="ltr">@a.Item?.Nsn</bdi></td><td>@(a.Item is null ? "" : Ui.Name(a.Item.NameAr, a.Item.NameEn))</td>
+      <td class="ltr">@(a.HolderUnit?.Code ?? a.Warehouse?.Code)</td>
+      <td><bdi dir="ltr">@Ui.D(r.Source.Last?.CalibratedOn)</bdi></td><td><bdi dir="ltr">@Ui.D(r.Source.EffectiveDue)</bdi></td><td class="ltr">@r.DaysLeft</td>
+      <td><a class="btn btn-sm btn-outline-secondary" href="/Calibration/Asset?id=@a.Id">@L["Open"]</a></td>
+    </tr>
+  }
+  </tbody>
+</table>
+</div>

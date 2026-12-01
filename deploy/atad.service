@@ -1,0 +1,27 @@
+# /etc/systemd/system/atad.service  — sample (adjust paths/user). Secrets come from /etc/atad/atad.env (chmod 600).
+[Unit]
+Description=ATAD warehouse & ammunition management (demo)
+After=network.target
+
+[Service]
+Type=simple
+User=atad
+Group=atad
+WorkingDirectory=/opt/atad
+ExecStart=/opt/atad/Atad.Web
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=DOTNET_CLI_TELEMETRY_OPTOUT=1
+EnvironmentFile=/etc/atad/atad.env
+Restart=on-failure
+RestartSec=5
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/atad
+CapabilityBoundingSet=
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

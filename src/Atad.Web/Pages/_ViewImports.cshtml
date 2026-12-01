@@ -1,0 +1,9 @@
+@using Atad.Web
+@using Atad.Web.Infrastructure
+@using Atad.Domain.Enums
+@using Atad.Domain.Security
+@using Microsoft.Extensions.Localization
+@namespace Atad.Web.Pages
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@inject IStringLocalizer<SharedResource> L
+@inject Atad.Domain.Abstractions.ICurrentUser Me

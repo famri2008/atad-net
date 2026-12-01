@@ -1,0 +1,19 @@
+@page
+@model Atad.Web.Pages.ShelfLife.ExtensionsModel
+@{ ViewData["Title"] = L["Extension requests"]; }
+<h1 class="section-title">@L["Shelf-life extension requests"]</h1>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3"><select name="status" class="form-select form-select-sm"><option value="">@L["All statuses"]</option>
+    @foreach (var s in Enum.GetValues<ApprovalStatus>()) { <option value="@s" selected="@(Model.Status == s)">@L["APS." + s]</option> }</select></div>
+  <div class="col-auto"><button class="btn btn-sm btn-outline-secondary">@L["Filter"]</button></div>
+</form>
+<table class="table table-sm table-hover align-middle">
+  <thead><tr><th>#</th><th>NSN</th><th>@L["Lot"]</th><th>@L["Warehouse"]</th><th>@L["Old expiry"]</th><th>@L["New expiry"]</th><th>@L["Status"]</th><th>@L["Requested by"]</th></tr></thead>
+  <tbody>
+  @foreach (var e in Model.Rows)
+  {
+    <tr><td><a href="/ShelfLife/Extension?id=@e.Id" class="ltr">@e.Id</a></td><td class="nowrap"><bdi dir="ltr">@e.Item?.Nsn</bdi></td><td class="ltr">@e.LotNo</td><td class="ltr">@e.Warehouse?.Code</td>
+        <td><bdi dir="ltr">@Ui.D(e.OldExpiry)</bdi></td><td><bdi dir="ltr">@Ui.D(e.NewExpiry)</bdi></td><td><span class="badge text-bg-light border">@L["APS." + e.Status]</span></td><td class="ltr small">@e.RequestedBy</td></tr>
+  }
+  </tbody>
+</table>

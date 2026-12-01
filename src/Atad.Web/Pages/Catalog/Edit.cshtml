@@ -1,0 +1,46 @@
+@page
+@model Atad.Web.Pages.Catalog.EditModel
+@{ ViewData["Title"] = Model.Input.Id is null ? L["New item"] : L["Edit item"]; }
+<h1 class="section-title">@ViewData["Title"]</h1>
+<form method="post" class="card"><div class="card-body">
+  <partial name="_Errors" />
+  <input type="hidden" asp-for="Input.Id" />
+  <div class="row g-2">
+    <div class="col-md-2"><label class="form-label" asp-for="Input.Fsc">FSC</label><input asp-for="Input.Fsc" class="form-control form-control-sm" dir="ltr" maxlength="4" /><span asp-validation-for="Input.Fsc" class="text-danger small"></span></div>
+    <div class="col-md-3"><label class="form-label" asp-for="Input.Niin">NIIN</label><input asp-for="Input.Niin" class="form-control form-control-sm" dir="ltr" maxlength="9" /><span asp-validation-for="Input.Niin" class="text-danger small"></span></div>
+    <div class="col-md-4"><label class="form-label" asp-for="Input.NameAr">@L["Arabic name"]</label><input asp-for="Input.NameAr" class="form-control form-control-sm" dir="rtl" /><span asp-validation-for="Input.NameAr" class="text-danger small"></span></div>
+    <div class="col-md-3"><label class="form-label" asp-for="Input.NameEn">@L["English name"]</label><input asp-for="Input.NameEn" class="form-control form-control-sm" dir="ltr" /></div>
+    <div class="col-md-2"><label class="form-label" asp-for="Input.UnitOfIssue">@L["UI"]</label><input asp-for="Input.UnitOfIssue" class="form-control form-control-sm" dir="ltr" maxlength="2" /></div>
+    <div class="col-md-2"><label class="form-label" asp-for="Input.UnitPrice">@L["Unit price"]</label><input asp-for="Input.UnitPrice" class="form-control form-control-sm" dir="ltr" /></div>
+    <div class="col-md-2"><label class="form-label" asp-for="Input.SupplyClass">@L["Class"]</label>
+      <select asp-for="Input.SupplyClass" class="form-select form-select-sm">@foreach (var c in new[] { "I","II","III","IV","V","VI","VII","VIII","IX","X" }) { <option value="@c">@c</option> }</select></div>
+    <div class="col-md-3"><label class="form-label" asp-for="Input.Category">@L["Category"]</label>
+      <select asp-for="Input.Category" class="form-select form-select-sm">@foreach (var c in new[] { "AMMO", "GENERAL", "REPAIR_PART", "POL", "MEDICAL", "TEST_EQUIPMENT" }) { <option value="@c">@L["CAT." + c]</option> }</select></div>
+  </div>
+  <h2 class="h6 mt-3">@L["Ammunition attributes"]</h2>
+  <div class="row g-2">
+    <div class="col-md-2"><label class="form-label" asp-for="Input.Dodic">DODIC</label><input asp-for="Input.Dodic" class="form-control form-control-sm" dir="ltr" maxlength="4" /></div>
+    <div class="col-md-2"><label class="form-label" asp-for="Input.HazardDivision">@L["Hazard division"]</label><input asp-for="Input.HazardDivision" class="form-control form-control-sm" dir="ltr" placeholder="1.1" /></div>
+    <div class="col-md-2"><label class="form-label" asp-for="Input.CompatibilityGroup">@L["Compatibility group"]</label><input asp-for="Input.CompatibilityGroup" class="form-control form-control-sm" dir="ltr" maxlength="1" /></div>
+    <div class="col-md-2"><label class="form-label" asp-for="Input.UnNumber">UN</label><input asp-for="Input.UnNumber" class="form-control form-control-sm" dir="ltr" placeholder="UN0012" /></div>
+    <div class="col-md-2"><label class="form-label" asp-for="Input.NetExplosiveKg">@L["NEW (kg)"]</label><input asp-for="Input.NetExplosiveKg" class="form-control form-control-sm" dir="ltr" /></div>
+    <div class="col-md-1"><label class="form-label" asp-for="Input.Ciic">CIIC</label><input asp-for="Input.Ciic" class="form-control form-control-sm" dir="ltr" maxlength="1" /></div>
+    <div class="col-md-1"><label class="form-label" asp-for="Input.Demil">DEMIL</label><input asp-for="Input.Demil" class="form-control form-control-sm" dir="ltr" maxlength="1" /></div>
+  </div>
+  <h2 class="h6 mt-3">@L["Shelf life and controls"]</h2>
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3"><label class="form-label" asp-for="Input.ShelfLifeCode">@L["Shelf-life code"]</label>
+      <select asp-for="Input.ShelfLifeCode" class="form-select form-select-sm"><option value="">—</option>
+        @foreach (var c in Model.Codes) { <option value="@c.Code">@c.Code — @L["Type"] @c.Type @(c.Months is null ? "" : $"({c.Months} {L["months"]})")</option> }</select></div>
+    <div class="col-md-2"><label class="form-label" asp-for="Input.ShelfLifeMonths">@L["Months"]</label><input asp-for="Input.ShelfLifeMonths" class="form-control form-control-sm" dir="ltr" /></div>
+    <div class="col-md-2 form-check ms-3"><input asp-for="Input.LotControlled" class="form-check-input" /><label asp-for="Input.LotControlled" class="form-check-label">@L["Lot controlled"]</label></div>
+    <div class="col-md-2 form-check"><input asp-for="Input.SerialControlled" class="form-check-input" /><label asp-for="Input.SerialControlled" class="form-check-label">@L["Serial controlled"]</label></div>
+  </div>
+  <h2 class="h6 mt-3">@L["Calibration"]</h2>
+  <div class="row g-2 align-items-end">
+    <div class="col-md-2 form-check ms-3"><input asp-for="Input.CalibrationRequired" class="form-check-input" /><label asp-for="Input.CalibrationRequired" class="form-check-label">@L["Requires calibration"]</label></div>
+    <div class="col-md-2"><label class="form-label" asp-for="Input.CalibrationMonths">@L["Interval (months)"]</label><input asp-for="Input.CalibrationMonths" class="form-control form-control-sm" dir="ltr" /></div>
+    <div class="col-md-4"><label class="form-label" asp-for="Input.CalibrationStandard">@L["Calibration standard"]</label><input asp-for="Input.CalibrationStandard" class="form-control form-control-sm" /></div>
+  </div>
+  <div class="mt-3"><button class="btn btn-success btn-sm">@L["Save"]</button> <a href="/Catalog" class="btn btn-outline-secondary btn-sm">@L["Cancel"]</a></div>
+</div></form>

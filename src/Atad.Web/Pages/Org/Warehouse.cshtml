@@ -1,0 +1,29 @@
+@page
+@model Atad.Web.Pages.Org.WarehouseModel
+@{ ViewData["Title"] = Model.Wh?.Code; }
+<h1 class="section-title"><bdi dir="ltr">@Model.Wh!.Code</bdi> — @Ui.Name(Model.Wh.NameAr, Model.Wh.NameEn)</h1>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <table class="table table-sm">
+      <thead><tr><th>@L["Location"]</th><th>@L["Type"]</th><th>@L["Max NEW (kg)"]</th></tr></thead>
+      <tbody>@foreach (var l in Model.Locations) { <tr><td class="ltr">@l.Code</td><td class="small">@l.Type</td><td class="ltr">@l.MaxNetExplosiveKg</td></tr> }</tbody>
+    </table>
+  </div>
+  @if (Me.Has(Permissions.OrgManage))
+  {
+    <div class="col-lg-5">
+      <form method="post" class="card"><div class="card-body">
+        <h2 class="h6">@L["Add location"]</h2>
+        <partial name="_Errors" />
+        <input type="hidden" asp-for="Input.WarehouseId" />
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label" asp-for="Input.Code">@L["Code"]</label><input asp-for="Input.Code" class="form-control form-control-sm" dir="ltr" /></div>
+          <div class="col-6"><label class="form-label" asp-for="Input.Type">@L["Type"]</label>
+            <select asp-for="Input.Type" class="form-select form-select-sm">@foreach (var t in new[] { "BIN", "RACK", "MAGAZINE", "IGLOO", "PAD", "CAGE", "YARD" }) { <option value="@t">@t</option> }</select></div>
+          <div class="col-6"><label class="form-label" asp-for="Input.MaxNetExplosiveKg">@L["Max NEW (kg)"]</label><input asp-for="Input.MaxNetExplosiveKg" class="form-control form-control-sm" dir="ltr" /></div>
+        </div>
+        <button class="btn btn-sm btn-success mt-2">@L["Add"]</button>
+      </div></form>
+    </div>
+  }
+</div>

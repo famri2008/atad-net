@@ -1,0 +1,53 @@
+@page
+@model Atad.Web.Pages.Org.IndexModel
+@{ ViewData["Title"] = L["Formation"]; }
+<h1 class="section-title">@L["Formation"]</h1>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-body">
+      <h2 class="h6">@L["Units (by code)"]</h2>
+      <table class="table table-sm">
+        <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Echelon"]</th><th>@L["Parent"]</th></tr></thead>
+        <tbody>
+        @foreach (var (u, depth) in Model.Tree)
+        {
+          <tr><td class="nowrap"><bdi dir="ltr">@(new string('·', depth * 2))@u.Code</bdi></td><td>@Ui.Name(u.NameAr, u.NameEn)</td><td class="small">@L["ECH." + u.Echelon]</td><td class="ltr small">@Model.Units.FirstOrDefault(x => x.Id == u.ParentId)?.Code</td></tr>
+        }
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h6">@L["Warehouses"]</h2>
+      <table class="table table-sm">
+        <thead><tr><th>@L["Code"]</th><th>@L["Name"]</th><th>@L["Unit"]</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var w in Model.Warehouses)
+        {
+          <tr><td class="ltr">@w.Code</td><td>@Ui.Name(w.NameAr, w.NameEn)</td><td class="ltr small">@Model.Units.FirstOrDefault(x => x.Id == w.UnitId)?.Code</td>
+              <td><a class="btn btn-sm btn-outline-secondary" href="/Org/Warehouse?id=@w.Id">@L["Locations"]</a></td></tr>
+        }
+        </tbody>
+      </table>
+    </div></div>
+    @if (Me.Has(Permissions.OrgManage))
+    {
+      <form method="post" class="card"><div class="card-body">
+        <h2 class="h6">@L["Add unit"]</h2>
+        <partial name="_Errors" />
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label" asp-for="Input.Code">@L["Code"]</label><input asp-for="Input.Code" class="form-control form-control-sm" dir="ltr" placeholder="CO-114" /></div>
+          <div class="col-6"><label class="form-label" asp-for="Input.Echelon">@L["Echelon"]</label>
+            <select asp-for="Input.Echelon" class="form-select form-select-sm">@foreach (var e in new[] { "COMMAND", "DIVISION", "DEPOT", "BRIGADE", "BATTALION", "COMPANY", "PLATOON", "SECTION" }) { <option value="@e">@L["ECH." + e]</option> }</select></div>
+          <div class="col-6"><label class="form-label" asp-for="Input.NameAr">@L["Arabic name"]</label><input asp-for="Input.NameAr" class="form-control form-control-sm" /></div>
+          <div class="col-6"><label class="form-label" asp-for="Input.NameEn">@L["English name"]</label><input asp-for="Input.NameEn" class="form-control form-control-sm" dir="ltr" /></div>
+          <div class="col-6"><label class="form-label" asp-for="Input.ParentId">@L["Parent"]</label>
+            <select asp-for="Input.ParentId" class="form-select form-select-sm"><option value="">—</option>@foreach (var u in Model.Units) { <option value="@u.Id">@u.Code</option> }</select></div>
+          <div class="col-6"><label class="form-label" asp-for="Input.Dodaac">DODAAC</label><input asp-for="Input.Dodaac" class="form-control form-control-sm" dir="ltr" maxlength="6" /></div>
+        </div>
+        <button class="btn btn-sm btn-success mt-2">@L["Add"]</button>
+      </div></form>
+    }
+  </div>
+</div>
