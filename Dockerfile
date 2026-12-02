@@ -10,6 +10,7 @@ COPY --from=build /out .
 
 ENV ASPNETCORE_ENVIRONMENT=Production \
 	ASPNETCORE_URLS=http://0.0.0.0:10000 \
+	ATAD_Urls=http://0.0.0.0:10000 \
 	ATAD_Security__RequireHttps=true \
 	ATAD_Storage__DataDirectory=/var/data
 

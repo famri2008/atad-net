@@ -13,8 +13,10 @@ services:
         value: Production
       - key: ASPNETCORE_URLS
         value: http://0.0.0.0:10000
+      - key: ATAD_Urls
+        value: http://0.0.0.0:10000
       - key: ATAD_AllowedHosts
-        value: atad-net.onrender.com
+        value: atad-net-4dko.onrender.com;atad-net.onrender.com
       - key: ATAD_Storage__Provider
         value: Sqlite
       - key: ATAD_Storage__DataDirectory
